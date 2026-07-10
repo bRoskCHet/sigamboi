@@ -1,0 +1,15 @@
+{
+  "name": "botmc-backend",
+  "version": "1.0.0",
+  "description": "Boty Minecraft - backend z mineflayer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mineflayer": "^4.11.0",
+    "uuid": "^9.0.0"
+  }
+}
