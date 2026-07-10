@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BotMC - Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0d1117;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #e6edf3;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: #161b22;
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid #30363d;
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #58a6ff, #3fb950);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #8b949e; margin-bottom: 24px; font-size: 14px; }
+        .form-group { margin-bottom: 16px; }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #8b949e;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus { border-color: #58a6ff; }
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .range-row input[type="range"] { flex: 1; accent-color: #3fb950; }
+        .range-row span { min-width: 40px; text-align: center; font-weight: 700; color: #58a6ff; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #3fb950, #2ea043);
+            color: #fff;
+        }
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(63, 185, 80, 0.3);
+        }
+        .btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-stop {
+            background: linear-gradient(135deg, #f85149, #da3633);
+            color: #fff;
+        }
+        .btn-stop:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(248, 81, 73, 0.3);
+        }
+        .btn-stop:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-stop.hidden, .btn-start.hidden { display: none; }
+        .console {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .console .log-line {
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .console .log-line:last-child { border-bottom: none; }
+        .status-bar {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .status-item {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px 16px;
+            flex: 1;
+            min-width: 120px;
+        }
+        .status-item .label {
+            font-size: 11px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .status-item .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #58a6ff;
+        }
+        .status-item .value.green { color: #3fb950; }
+        .status-item .value.red { color: #f85149; }
+        .actions { display: flex; gap: 12px; margin-top: 8px; }
+        .actions .btn { flex: 1; }
+
+        @media (max-width: 700px) {
+            .row { grid-template-columns: 1fr; }
+            .container { padding: 16px; }
+            .actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ BotMC</h1>
+        <div class="subtitle">Prawdziwe boty Minecraft z mineflayer</div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="ip">IP Serwera</label>
+                <input id="ip" type="text" placeholder="serwer.aternos.me" value="mc.example.com" />
+            </div>
+            <div class="form-group">
+                <label for="version">Wersja</label>
+                <select id="version"></select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="amount">Liczba botów</label>
+                <div class="range-row">
+                    <input id="amount" type="range" min="1" max="30" value="5" />
+                    <span id="amount-label">5</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="time">Czas (sekundy)</label>
+                <div class="range-row">
+                    <input id="time" type="range" min="10" max="300" value="30" />
+                    <span id="time-label">30</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="message">Wiadomość na chat</label>
+            <input id="message" type="text" placeholder="Witajcie na serwerze!" value="Cześć! BotMC test" />
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-start" id="btn-start">▶ Uruchom boty</button>
+            <button class="btn btn-stop hidden" id="btn-stop">⏹ Zatrzymaj</button>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="label">Status</div>
+                <div class="value green" id="status-text">Gotowy</div>
+            </div>
+            <div class="status-item">
+                <div class="label">Boty</div>
+                <div class="value" id="bot-count">0</div>
+            </div>
+            <div class="status-item">
+                <div class="label">RAM</div>
+                <div class="value" id="ram">--</div>
+            </div>
+            <div class="status-item">
+                <div class="label">CPU</div>
+                <div class="value" id="cpu">--</div>
+            </div>
+        </div>
+
+        <div class="console" id="console">
+            <div class="log-line">📋 System gotowy do pracy</div>
+            <div class="log-line">💡 Wpisz IP i kliknij "Uruchom boty"</div>
+            <div class="log-line">🔗 Połączono z backendem na żywo</div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // FRONTEND - ŁĄCZY SIĘ Z BACKENDEM
+        // ============================================================
+
+        // AUTOMATYCZNE WYKRYWANIE ADRESU BACKENDU
+        const API_URL = window.location.origin;
+
+        const VERSIONS = [
+            { protocol: 47, name: '1.8.x' },
+            { protocol: 107, name: '1.9.x' },
+            { protocol: 210, name: '1.10.x' },
+            { protocol: 315, name: '1.11.x' },
+            { protocol: 340, name: '1.12.x' },
+            { protocol: 393, name: '1.13.x' },
+            { protocol: 404, name: '1.13.2' },
+            { protocol: 477, name: '1.14.x' },
+            { protocol: 490, name: '1.14.4' },
+            { protocol: 573, name: '1.15.x' },
+            { protocol: 575, name: '1.15.2' },
+            { protocol: 735, name: '1.16.x' },
+            { protocol: 736, name: '1.16.1' },
+            { protocol: 751, name: '1.16.2' },
+            { protocol: 753, name: '1.16.3' },
+            { protocol: 754, name: '1.16.5' },
+            { protocol: 755, name: '1.17.x' },
+            { protocol: 756, name: '1.17.1' },
+            { protocol: 757, name: '1.18.x' },
+            { protocol: 758, name: '1.18.2' },
+            { protocol: 759, name: '1.19.x' },
+            { protocol: 760, name: '1.19.2' },
+            { protocol: 761, name: '1.19.3' },
+            { protocol: 762, name: '1.19.4' },
+            { protocol: 763, name: '1.20.x' },
+            { protocol: 764, name: '1.20.2' },
+            { protocol: 765, name: '1.20.4' },
+            { protocol: 766, name: '1.20.5' },
+            { protocol: 767, name: '1.21.x' },
+            { protocol: 768, name: '1.21.2' },
+            { protocol: 769, name: '1.21.3' },
+            { protocol: 770, name: '1.21.4' },
+            { protocol: 771, name: '1.21.5' },
+            { protocol: 772, name: '1.21.6' },
+            { protocol: 773, name: '1.21.7' },
+            { protocol: 774, name: '1.21.8' },
+            { protocol: 775, name: '1.21.9' },
+            { protocol: 776, name: '1.21.10' },
+            { protocol: 777, name: '1.21.11' }
+        ];
+
+        const ipInput = document.getElementById('ip');
+        const versionSelect = document.getElementById('version');
+        const amountInput = document.getElementById('amount');
+        const amountLabel = document.getElementById('amount-label');
+        const timeInput = document.getElementById('time');
+        const timeLabel = document.getElementById('time-label');
+        const messageInput = document.getElementById('message');
+        const btnStart = document.getElementById('btn-start');
+        const btnStop = document.getElementById('btn-stop');
+        const consoleDiv = document.getElementById('console');
+        const statusText = document.getElementById('status-text');
+        const botCount = document.getElementById('bot-count');
+        const ramEl = document.getElementById('ram');
+        const cpuEl = document.getElementById('cpu');
+
+        let botActive = false;
+        let eventSource = null;
+
+        function log(text) {
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            const time = new Date().toLocaleTimeString();
+            line.textContent = `[${time}] ${text}`;
+            consoleDiv.appendChild(line);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+        function init() {
+            // Wypełnij select
+            versionSelect.innerHTML = '';
+            VERSIONS.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.protocol;
+                opt.textContent = v.name;
+                versionSelect.appendChild(opt);
+            });
+            versionSelect.value = 770;
+
+            amountInput.addEventListener('input', () => {
+                amountLabel.textContent = amountInput.value;
+            });
+            timeInput.addEventListener('input', () => {
+                timeLabel.textContent = timeInput.value;
+            });
+
+            btnStart.addEventListener('click', startBots);
+            btnStop.addEventListener('click', stopBots);
+
+            connectEventSource();
+
+            log('✅ System gotowy do pracy');
+            log(`🌐 Backend: ${API_URL}`);
+        }
+
+        function connectEventSource() {
+            try {
+                eventSource = new EventSource(`${API_URL}/server_resources/stream`);
+
+                eventSource.addEventListener('resources', (e) => {
+                    try {
+                        const data = JSON.parse(e.data);
+                        ramEl.textContent = `${data.used_ram}/${data.max_ram}GB`;
+                        cpuEl.textContent = `${data.used_cpu}%`;
+                    } catch (err) {}
+                });
+
+                eventSource.addEventListener('console', (e) => {
+                    try {
+                        const data = JSON.parse(e.data);
+                        log(`📊 ${data.text}`);
+                    } catch (err) {}
+                });
+
+                eventSource.addEventListener('viewers', (e) => {
+                    try {
+                        const data = JSON.parse(e.data);
+                        // Wyświetl widzów (opcjonalnie)
+                    } catch (err) {}
+                });
+
+                eventSource.addEventListener('stop', (e) => {
+                    try {
+                        const data = JSON.parse(e.data);
+                        if (!data.canStop && botActive) {
+                            botActive = false;
+                            btnStart.classList.remove('hidden');
+                            btnStop.classList.add('hidden');
+                            statusText.textContent = 'Zakończono';
+                            statusText.className = 'value';
+                            botCount.textContent = '0';
+                            log('⏹ Boty zakończyły działanie');
+                        }
+                    } catch (err) {}
+                });
+
+                eventSource.addEventListener('notification', (e) => {
+                    try {
+                        const data = JSON.parse(e.data);
+                        log(`📢 ${data.text}`);
+                    } catch (err) {}
+                });
+
+                eventSource.onerror = () => {
+                    log('⚠️ Połączenie SSE przerwane - próba ponownego połączenia...');
+                    setTimeout(connectEventSource, 5000);
+                };
+
+                log('✅ Połączono z SSE');
+
+            } catch (err) {
+                log('❌ Nie można połączyć z SSE');
+            }
+        }
+
+        async function startBots() {
+            const ip = ipInput.value.trim();
+            const version = versionSelect.value;
+            const amount = parseInt(amountInput.value);
+            const time = parseInt(timeInput.value);
+            const message = messageInput.value.trim();
+
+            if (!ip) {
+                log('❌ Wpisz IP serwera');
+                return;
+            }
+
+            log(`🚀 Uruchamianie ${amount} botów na ${ip} (wersja ${version})`);
+
+            btnStart.disabled = true;
+            btnStart.textContent = '⏳ Łączenie...';
+            statusText.textContent = 'Łączenie...';
+            statusText.className = 'value';
+
+            try {
+                const response = await fetch(`${API_URL}/start_bot`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ip,
+                        amount,
+                        time,
+                        message,
+                        version,
+                        token: 'demo-token'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    botActive = true;
+                    btnStart.classList.add('hidden');
+                    btnStop.classList.remove('hidden');
+                    statusText.textContent = '🟢 Boty działają';
+                    statusText.className = 'value green';
+                    botCount.textContent = data.bots || amount;
+                    log(`✅ ${data.text || 'Boty uruchomione!'}`);
+                } else {
+                    log(`❌ Błąd: ${data.error || 'Nieznany błąd'}`);
+                    statusText.textContent = '❌ Błąd';
+                    statusText.className = 'value red';
+                    if (data.details) {
+                        data.details.forEach(d => log(`   ${d}`));
+                    }
+                }
+
+            } catch (error) {
+                log(`❌ Błąd połączenia: ${error.message}`);
+                statusText.textContent = '❌ Błąd API';
+                statusText.className = 'value red';
+            }
+
+            btnStart.disabled = false;
+            btnStart.textContent = '▶ Uruchom boty';
+        }
+
+        async function stopBots() {
+            log('⏹ Zatrzymywanie botów...');
+            btnStop.disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/stop_bot`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: 'demo-token' })
+                });
+
+                const data = await response.json();
+                botActive = false;
+                btnStart.classList.remove('hidden');
+                btnStop.classList.add('hidden');
+                statusText.textContent = '⏹ Zatrzymano';
+                statusText.className = 'value';
+                botCount.textContent = '0';
+                log(`✅ Zatrzymano ${data.stopped || 0} botów`);
+
+            } catch (error) {
+                log(`❌ Błąd: ${error.message}`);
+            }
+
+            btnStop.disabled = false;
+        }
+
+        init();
+    </script>
+</body>
+</html>
